@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GamePulse — Топ игр</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ===== ТОП СТРАНИЦА ===== */
+        .top-wrapper {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 5rem 1.5rem 4rem;
+        }
+
+        .top-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .top-header h1 {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--accent), #fff 60%, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            margin-bottom: 0.4rem;
+        }
+
+        .top-header p {
+            color: rgba(255,255,255,0.5);
+            font-size: 1rem;
+        }
+
+        /* ===== СОРТИРОВКА ===== */
+        .sort-bar {
+            display: flex;
+            gap: 0.6rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+        }
+
+        .sort-btn {
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            border: 1.5px solid var(--border-light);
+            background: var(--card-bg);
+            color: var(--text);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 0.3px;
+        }
+
+        .sort-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .sort-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #000;
+            box-shadow: 0 0 18px var(--accent-glow);
+        }
+
+        /* ===== КАРТОЧКИ РЕЙТИНГА ===== */
+        .top-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .top-card {
+            display: grid;
+            grid-template-columns: 56px 180px 1fr auto;
+            align-items: center;
+            gap: 1.2rem;
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-light);
+            border-radius: 16px;
+            padding: 1rem 1.4rem;
+            cursor: pointer;
+            transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+            animation: slideUp 0.4s ease both;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .top-card:hover {
+            transform: translateY(-3px) scale(1.01);
+            border-color: var(--accent);
+            box-shadow: 0 12px 32px var(--accent-glow);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Медаль/номер */
+        .top-rank {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            font-weight: 900;
+            min-width: 56px;
+            text-align: center;
+        }
+
+        .top-rank.rank-1  { color: #FFD700; text-shadow: 0 0 18px rgba(255,215,0,0.6); }
+        .top-rank.rank-2  { color: #C0C0C0; text-shadow: 0 0 12px rgba(192,192,192,0.5); }
+        .top-rank.rank-3  { color: #CD7F32; text-shadow: 0 0 12px rgba(205,127,50,0.5); }
+        .top-rank.rank-other { color: rgba(255,255,255,0.35); font-size: 1.2rem; }
+
+        /* Обложка */
+        .top-cover {
+            width: 180px;
+            height: 84px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: rgba(255,255,255,0.05);
+            flex-shrink: 0;
+        }
+
+        /* Инфо */
+        .top-info {
+            min-width: 0;
+        }
+
+        .top-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .top-meta {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.45);
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .top-meta span {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .genre-pill {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            background: rgba(255,122,24,0.08);
+        }
+
+        /* Оценки */
+        .top-scores {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        .score-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .score-metacritic {
+            background: rgba(255, 200, 0, 0.12);
+            border: 1px solid rgba(255,200,0,0.3);
+            color: #ffc800;
+        }
+
+        .score-steam {
+            background: rgba(100, 200, 255, 0.1);
+            border: 1px solid rgba(100,200,255,0.25);
+            color: #64c8ff;
+            font-size: 0.74rem;
+        }
+
+        .score-ign {
+            background: rgba(200, 100, 255, 0.1);
+            border: 1px solid rgba(200,100,255,0.25);
+            color: #c864ff;
+        }
+
+        /* Пустой результат */
+        .top-empty {
+            text-align: center;
+            padding: 3rem;
+            color: rgba(255,255,255,0.3);
+            font-size: 1.1rem;
+        }
+
+        /* Активная сортировка — стрелка */
+        .sort-btn.active::after {
+            content: ' ↓';
+        }
+
+        /* Стрелка вверх для reversed */
+        .sort-btn.active.asc::after {
+            content: ' ↑';
+        }
+
+        /* Анимация задержки по индексу */
+        .top-card:nth-child(1)  { animation-delay: 0.00s; }
+        .top-card:nth-child(2)  { animation-delay: 0.04s; }
+        .top-card:nth-child(3)  { animation-delay: 0.08s; }
+        .top-card:nth-child(4)  { animation-delay: 0.12s; }
+        .top-card:nth-child(5)  { animation-delay: 0.16s; }
+        .top-card:nth-child(6)  { animation-delay: 0.20s; }
+        .top-card:nth-child(7)  { animation-delay: 0.24s; }
+        .top-card:nth-child(8)  { animation-delay: 0.28s; }
+        .top-card:nth-child(9)  { animation-delay: 0.32s; }
+        .top-card:nth-child(10) { animation-delay: 0.36s; }
+
+        @media (max-width: 700px) {
+            .top-card {
+                grid-template-columns: 40px 1fr auto;
+                grid-template-rows: auto auto;
+            }
+            .top-cover {
+                display: none;
+            }
+            .top-scores {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 0.25rem;
+            }
+            .top-rank { font-size: 1.2rem; min-width: 40px; }
+        }
+
+        @media (max-width: 480px) {
+            .top-card {
+                grid-template-columns: 36px 1fr;
+                gap: 0.8rem;
+            }
+            .top-scores { grid-column: 2; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="particleCanvas"></canvas>
+
+<nav>
+    <a href="index.html" style="color:var(--accent);text-decoration:none;font-size:1.1rem;margin-left:1.5rem;font-weight:700;">⬅ GamePulse</a>
+    <a href="index.html#gamesSection" style="color:var(--text);text-decoration:none;font-size:1rem;margin-left:1.5rem;opacity:0.7;">🎮 Все игры</a>
+    <a href="compare.html" style="color:var(--text);text-decoration:none;font-size:1rem;margin-left:1.5rem;opacity:0.7;">⚔️ Сравнить</a>
+</nav>
+
+<div class="top-wrapper">
+
+    <div class="top-header">
+        <h1>🏆 Топ игр</h1>
+        <p>Рейтинг по оценкам критиков и игроков</p>
+    </div>
+
+    <div class="sort-bar">
+        <button class="sort-btn active" data-sort="metacritic">🏅 Metacritic</button>
+        <button class="sort-btn" data-sort="ign">🎬 IGN</button>
+        <button class="sort-btn" data-sort="year_new">📅 Новинки</button>
+        <button class="sort-btn" data-sort="year_old">📅 Классика</button>
+        <button class="sort-btn" data-sort="power_easy">💻 Лёгкие для ПК</button>
+        <button class="sort-btn" data-sort="playtime">⏱️ Долгие</button>
+    </div>
+
+    <div class="top-list" id="topList"></div>
+
+</div>
+
+<footer>
+    <p>© 2026 GamePulse — рейтинги из официальных источников</p>
+</footer>
+
+<script src="lang.js"></script>
+<script src="games.js"></script>
+<script>
+    // Применяем тему
+    const savedTheme = localStorage.getItem('gamepulse_theme') || 'dark';
+    document.body.className = savedTheme;
+    const currentLang = localStorage.getItem('gamepulse_lang') || 'ru';
+
+    // Парсим оценку IGN "9.3/10" → 9.3
+    function parseIgn(val) {
+        if (!val) return 0;
+        const m = String(val).match(/([\d.]+)/);
+        return m ? parseFloat(m[1]) : 0;
+    }
+
+    // Паттерны Steam → числовой приоритет
+    function steamScore(val) {
+        if (!val) return 0;
+        const v = val.toLowerCase();
+        if (v.includes('подавляющее') || v.includes('overwhelmingly')) return 5;
+        if (v.includes('крайне положит') || v.includes('extremely')) return 4;
+        if (v.includes('очень положит') || v.includes('very positive')) return 3;
+        if (v.includes('положит') || v.includes('positive')) return 2;
+        if (v.includes('смеш') || v.includes('mixed')) return 1;
+        return 0;
+    }
+
+    // Собираем все игры из объекта games
+    function getAllGames() {
+        return Object.entries(games).map(([id, g]) => ({ id, ...g }));
+    }
+
+    const SORTS = {
+        metacritic: (a, b) => (b.metacritic || 0) - (a.metacritic || 0),
+        ign:        (a, b) => parseIgn(b.ign) - parseIgn(a.ign),
+        year_new:   (a, b) => (b.year || 0) - (a.year || 0),
+        year_old:   (a, b) => (a.year || 9999) - (b.year || 9999),
+        power_easy: (a, b) => (a.power_rank || 99) - (b.power_rank || 99),
+        playtime:   (a, b) => (b.playtime_completion || b.playtime_main || 0) - (a.playtime_completion || a.playtime_main || 0),
+    };
+
+    const RANK_ICONS = ['🥇', '🥈', '🥉'];
+
+    function renderTop(sortKey) {
+        const list = document.getElementById('topList');
+        const allGames = getAllGames();
+
+        // Фильтруем игры без нужных данных для некоторых сортировок
+        let filtered = allGames;
+        if (sortKey === 'metacritic') filtered = allGames.filter(g => g.metacritic);
+        if (sortKey === 'ign')        filtered = allGames.filter(g => g.ign);
+        if (sortKey === 'playtime')   filtered = allGames.filter(g => g.playtime_main || g.playtime_completion);
+
+        const sorted = [...filtered].sort(SORTS[sortKey]);
+
+        list.innerHTML = '';
+
+        if (sorted.length === 0) {
+            list.innerHTML = '<div class="top-empty">😔 Нет данных для этой сортировки</div>';
+            return;
+        }
+
+        sorted.forEach((game, idx) => {
+            const rank = idx < 3
+                ? `<span class="top-rank rank-${idx + 1}">${RANK_ICONS[idx]}</span>`
+                : `<span class="top-rank rank-other">#${idx + 1}</span>`;
+
+            const title = game[`title_${currentLang}`] || game.title_ru || game.id;
+            const genres = (game.genres || []).slice(0, 2).map(g => `<span class="genre-pill">${g}</span>`).join('');
+
+            const metaScore = game.metacritic
+                ? `<div class="score-badge score-metacritic">🏅 ${game.metacritic}</div>`
+                : '';
+            const ignScore = game.ign
+                ? `<div class="score-badge score-ign">🎬 ${game.ign}</div>`
+                : '';
+            const steamVal = game.steam
+                ? `<div class="score-badge score-steam">💬 ${game.steam}</div>`
+                : '';
+
+            const playtime = game.playtime_main
+                ? `<span>⏱️ ${game.playtime_main}ч</span>` : '';
+            const year = game.year ? `<span>📅 ${game.year}</span>` : '';
+            const power = game.power_rank ? `<span>💻 ${game.power_rank}/10</span>` : '';
+
+            const card = document.createElement('a');
+            card.className = 'top-card';
+            card.href = `game.html?id=${game.id}`;
+            card.innerHTML = `
+                ${rank}
+                <img class="top-cover" src="${game.image || ''}" alt="${title}" loading="lazy">
+                <div class="top-info">
+                    <div class="top-title">${title}</div>
+                    <div class="top-meta">
+                        ${year}
+                        ${playtime}
+                        ${power}
+                        ${genres}
+                    </div>
+                </div>
+                <div class="top-scores">
+                    ${metaScore}
+                    ${ignScore}
+                    ${steamVal}
+                </div>
+            `;
+            list.appendChild(card);
+        });
+    }
+
+    // Кнопки сортировки
+    let currentSort = 'metacritic';
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentSort = btn.dataset.sort;
+            renderTop(currentSort);
+        });
+    });
+
+    // Первый рендер
+    renderTop('metacritic');
+
+    // Частицы (упрощённые — только canvas)
+    const canvas = document.getElementById('particleCanvas');
+    if (canvas) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    }
+</script>
+</body>
+</html>
